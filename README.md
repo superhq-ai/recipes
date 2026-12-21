@@ -17,6 +17,27 @@ directly. Recipes are resolved to an exact commit and the checkpoint
 records which one it came from. Use `--from NAME` to reuse an installed
 checkpoint without checking the catalog for changes.
 
+## Troubleshooting
+
+### GitHub API rate limits
+
+The official recipe catalog is hosted on GitHub. Commands such as
+`shuru recipe list` and `shuru recipe show` query the GitHub API, which applies
+stricter rate limits to unauthenticated requests. If a catalog command returns
+HTTP 403 or a rate-limit error, run Shuru with a valid `GITHUB_TOKEN`.
+
+For example, after authenticating the GitHub CLI with `gh auth login`:
+
+```sh
+GITHUB_TOKEN="$(gh auth token)" shuru recipe show docker
+```
+
+In interactive shells, a Shuru wrapper may provide this token automatically.
+Non-interactive shells and automation should set `GITHUB_TOKEN` explicitly;
+store it as a CI secret, and do not print or commit the token. Local recipes
+such as `shuru run --recipe ./my-recipe -- ...` do not need a GitHub catalog
+lookup.
+
 ## Run coding agents
 
 Use Shuru **0.11.0 or later** for interactive terminal sessions. Build either
